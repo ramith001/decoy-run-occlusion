@@ -63,11 +63,13 @@ def back_line(Xs, def_slots, gk_mask, f, sign_att):
 
 def detect_match(mid):
     d = load_match(mid)
-    ph = load_phases(mid)
+    team_of, sign = organised_mask(d, load_phases(mid))
+    return detect_core(d, team_of, sign, mid)
+
+def detect_core(d, team_of, sign, mid):
     Xs, V, S = kinematics(d["X"])
     team, role, pid = d["team"], d["role"], d["pid"]
     gk = role == "GK"
-    team_of, sign = organised_mask(d, ph)
     out = []
     for t_att in (0, 1):
         att = [j for j in range(len(team)) if team[j] == t_att and not gk[j]]

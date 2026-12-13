@@ -15,6 +15,14 @@ git clone https://github.com/SkillCorner/opendata.git
 
 By default the code looks for the matches in `opendata/data/matches`. To use another location, set `SKILLCORNER_MATCHES` to that folder.
 
+The replication on fully tracked data uses the [Metrica Sports sample data](https://github.com/metrica-sports/sample-data):
+
+```
+git clone https://github.com/metrica-sports/sample-data.git
+```
+
+The code looks for it in `sample-data/data`, or in the folder set by `METRICA_DATA`.
+
 ## Setup
 
 ```
@@ -32,6 +40,8 @@ Run the scripts in this order from the repository folder:
 | 3 | `python value.py` | Counterfactual validation and hole values (`pairs_valued.pkl`) |
 | 4 | `python sens.py` | Occlusion experiment, line drift model (`sens.pkl`) |
 | 5 | `python robust.py` | Constant velocity model, bootstrap intervals and visibility comparison |
+| 6 | `python metrica_exp.py` | Replication on Metrica data with real broadcast camera footprints |
+| 7 | `python figures.py` | Figures 1 and 2 in `figures/` |
 
 `results/decoy_runs.csv` lists the 161 decoy runs found on the full data, with match, runner, defender, frames, deviation, threshold, share of frames on camera and hole value.
 
@@ -42,6 +52,9 @@ Run the scripts in this order from the repository folder:
 - `value.py` builds the counterfactual defender and values the created space with pitch control
 - `sens.py` hides the engaged defender and repeats detection and valuation
 - `robust.py` runs the robustness checks reported in the paper
+- `metrica.py` reads the Metrica sample games and builds possession and organised phases from the events
+- `metrica_exp.py` runs detection on Metrica data and hides players using SkillCorner camera footprints
+- `figures.py` draws the paper's figures
 
 ## Credit
 
