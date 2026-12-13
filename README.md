@@ -23,6 +23,10 @@ git clone https://github.com/metrica-sports/sample-data.git
 
 The code looks for it in `sample-data/data`, or in the folder set by `METRICA_DATA`.
 
+The World Cup replication uses PFF FC's open [2022 World Cup dataset](https://www.blog.fc.pff.com/blog/enhanced-2022-world-cup-dataset). Download the `Tracking Data`, `Metadata` and `Rosters` folders into `pff-data/tracking`, `pff-data/metadata` and `pff-data/rosters` (or set `PFF_DATA`).
+
+The Bundesliga replication uses the open DFL data from Bassek et al. (2025), available on [Hugging Face](https://huggingface.co/datasets/pysport/idsse-data). Download the XML files into `idsse-data/` (or set `IDSSE_DATA`).
+
 The visibility comparison uses SkillCorner's first open release (9 European matches from 2019/20), which is still in the history of their repository. Extract it into `sc2020/` with:
 
 ```
@@ -51,7 +55,8 @@ Run the scripts in this order from the repository folder:
 | 3 | `python value.py` | Counterfactual validation and hole values (`pairs_valued.pkl`) |
 | 4 | `python sens.py` | Occlusion experiment, line drift model (`sens.pkl`) |
 | 5 | `python robust.py` | Constant velocity model, bootstrap intervals and visibility comparison |
-| 6 | `python metrica_exp.py` | Replication on Metrica data with real broadcast camera footprints |
+| 6 | `python optical_exp.py metrica` and `python optical_exp.py bundesliga` | Replication on fully tracked data with real broadcast camera footprints |
+| 6b | `python pff.py` then `python broadcast_exp.py pff` | Full replication on the 2022 World Cup |
 | 7 | `python visibility.py` | Back-line camera visibility, A-League against top European leagues |
 | 8 | `python figures.py` | Figures 1 and 2 in `figures/` |
 
@@ -65,7 +70,10 @@ Run the scripts in this order from the repository folder:
 - `sens.py` hides the engaged defender and repeats detection and valuation
 - `robust.py` runs the robustness checks reported in the paper
 - `metrica.py` reads the Metrica sample games and builds possession and organised phases from the events
-- `metrica_exp.py` runs detection on Metrica data and hides players using SkillCorner camera footprints
+- `bundesliga.py` reads the DFL open data and builds possession and organised phases
+- `pff.py` reads the PFF World Cup tracking, rosters and metadata, with visibility flags
+- `optical_exp.py` runs detection on fully tracked data and hides players using SkillCorner camera footprints
+- `broadcast_exp.py` runs detection, the occlusion experiment, visibility rates and back-line coverage on a broadcast dataset
 - `visibility.py` compares how often the defending back line is on camera across the two SkillCorner releases
 - `figures.py` draws the paper's figures
 

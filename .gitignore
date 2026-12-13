@@ -8,3 +8,5 @@ __pycache__/
 .venv/
 sample-data/
 sc2020/
+pff-data/
+idsse-data/
