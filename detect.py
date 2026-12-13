@@ -6,6 +6,8 @@ FPS = 10
 RUN_ON, RUN_OFF = 3.98, 3.50
 ENG_DIST, ENG_ANG, ENG_DUR, START_DIST = 3.0, 30.0, 0.8, 5.0
 ORGANISED = {"build_up", "create", "finish"}
+import os
+V2 = os.environ.get("DETECT_V2") == "1"
 
 def kinematics(X):
     Xs = X.copy()
@@ -82,6 +84,14 @@ def detect_core(d, team_of, sign, mid):
                 if not line:
                     continue
                 received = np.any(d["poss_pid"][a:min(b + FPS, len(S))] == pid[r])
+                if V2:
+                    end = min(b + 3 * FPS, len(S) - 1)
+                    bw = d["ball"][a:end + 1, :2]
+                    near = np.linalg.norm(bw - Xs[a:end + 1, r], axis=1)
+                    received = received or bool(np.nanmin(near) < 1.5) if not np.isnan(near).all() else received
+                    bb = d["ball"][a:b + 1, :2]
+                    if np.nanmax(np.abs(bb[:, 0])) > 52.5 or np.nanmax(np.abs(bb[:, 1])) > 34:
+                        continue
                 dur = (b - a) / FPS
                 disp = {j: Xs[b, j] - Xs[a, j] for j in line}
                 line_speed = np.nanmedian([np.nanmean(S[a:b + 1, j]) for j in line])

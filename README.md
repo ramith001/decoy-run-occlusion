@@ -71,6 +71,10 @@ Run the scripts in this order from the repository folder:
 
 `results/decoy_runs.csv` lists the 161 decoy runs found on the full data, with match, runner, defender, frames, deviation, threshold, share of frames on camera and hole value.
 
+## Revised detector
+
+Set `DETECT_V2=1` before running the scripts to use the revised detector from Section 5.14 of the paper. It drops runs where the ball leaves the pitch and treats a run as received if the runner comes within 1.5 m of the ball up to 3 s after it ends.
+
 ## Files
 
 - `load.py` reads the SkillCorner tracking and phase files
