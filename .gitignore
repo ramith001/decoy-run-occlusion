@@ -7,3 +7,4 @@ __pycache__/
 .DS_Store
 .venv/
 sample-data/
+sc2020/
