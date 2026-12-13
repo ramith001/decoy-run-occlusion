@@ -48,9 +48,16 @@ ax.plot(*f(Xs[a:b + 1, j]).T, color="#d93025", lw=2.2, label="Engaged defender, 
 ax.scatter(*f(Xs[b, j]), s=80, color="#d93025", zorder=5)
 ax.plot(*f(P_cf).T, color="#d93025", lw=2, ls="--", label="Engaged defender, counterfactual")
 ax.scatter(*f(P_cf[-1]), s=80, facecolor="white", edgecolor="#d93025", lw=2, zorder=5)
+first = True
 for s in line:
-    if s != j: ax.plot(*f(Xs[a:b + 1, s]).T, color="#d93025", lw=1, alpha=0.6)
-if not np.isnan(d["ball"][b, 0]): ax.scatter(*f(d["ball"][b, :2]), s=40, color="black", zorder=6, label="Ball")
+    if s != j:
+        p = f(Xs[a:b + 1, s])
+        ax.plot(*p.T, color="#d93025", lw=1.2, alpha=0.7, label="Other back-line defenders" if first else None)
+        ax.annotate("", xy=p[-1], xytext=p[-4], arrowprops=dict(arrowstyle="-|>", color="#d93025", alpha=0.7, lw=1.2))
+        first = False
+for p in (f(Xs[a:b + 1, r]), f(Xs[a:b + 1, j])):
+    ax.scatter(*p[0], s=30, facecolor="white", edgecolor="#5f6368", lw=1, zorder=6)
+if not np.isnan(d["ball"][b, 0]): ax.scatter(*f(d["ball"][b, :2]), s=40, color="black", zorder=6, label="Ball (end of run)")
 ax.annotate("Attacking direction", xy=(30, -32.5), xytext=(10, -32.5), arrowprops=dict(arrowstyle="->", color="#5f6368"), color="#5f6368", va="center")
 ax.legend(loc="lower left", bbox_to_anchor=(0, 0.06), frameon=True, framealpha=0.9, fontsize=9)
 ax.set_title(f"A decoy run of {e.dur:.1f} s: the engaged defender follows the runner\nand leaves space that the counterfactual defender would have held", fontsize=11, loc="left")
