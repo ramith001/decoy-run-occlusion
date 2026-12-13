@@ -34,33 +34,44 @@ Td_cf = Td.copy(); Td_cf[dfn.index(j)] = arrival(P_cf[-1][None], V_cf[-1][None])
 c_obs, c_cf = control(Ta, Td), control(Ta, Td_cf)
 hole = (c_cf > 0.5) & (c_obs < c_cf - 0.1)
 
-fig, ax = plt.subplots(figsize=(7.5, 7.2))
+fig, ax = plt.subplots(figsize=(8, 7))
 pitch(ax)
+ax.set_xlim(18, 54); ax.set_ylim(-12, 35)
 f = lambda p: p * flip
-ax.scatter(*f(CELLS[hole]).T, s=55, marker="s", color="#f4b400", alpha=0.45, lw=0, label="Space opened (hole)")
+H = hole.reshape(gx.shape).astype(float)
+ax.contourf(f(gx), f(np.arange(-33, 34, 2.0))[:, None] * np.ones_like(gx), H, levels=[0.5, 1.5], colors=["#fbbc04"], alpha=0.28)
+ax.text(*f(CELLS[hole].mean(0)) + np.array([4.5, 4]), "Space left open", color="#b06000", fontsize=10, ha="center", weight="bold")
 for s in att:
-    if s != r: ax.scatter(*f(Xs[b, s]), s=45, color="#1a73e8", alpha=0.35, lw=0)
+    if s != r: ax.scatter(*f(Xs[b, s]), s=40, color="#1a73e8", alpha=0.25, lw=0)
 for s in dfn:
-    if s != j: ax.scatter(*f(Xs[b, s]), s=45, color="#d93025", alpha=0.35, lw=0)
-ax.plot(*f(Xs[a:b + 1, r]).T, color="#1a73e8", lw=2.2, label="Runner")
-ax.scatter(*f(Xs[b, r]), s=80, color="#1a73e8", zorder=5)
-ax.plot(*f(Xs[a:b + 1, j]).T, color="#d93025", lw=2.2, label="Engaged defender, observed")
-ax.scatter(*f(Xs[b, j]), s=80, color="#d93025", zorder=5)
-ax.plot(*f(P_cf).T, color="#d93025", lw=2, ls="--", label="Engaged defender, counterfactual")
-ax.scatter(*f(P_cf[-1]), s=80, facecolor="white", edgecolor="#d93025", lw=2, zorder=5)
-first = True
-for s in line:
-    if s != j:
-        p = f(Xs[a:b + 1, s])
-        ax.plot(*p.T, color="#d93025", lw=1.2, alpha=0.7, label="Other back-line defenders" if first else None)
-        ax.annotate("", xy=p[-1], xytext=p[-4], arrowprops=dict(arrowstyle="-|>", color="#d93025", alpha=0.7, lw=1.2))
-        first = False
-for p in (f(Xs[a:b + 1, r]), f(Xs[a:b + 1, j])):
-    ax.scatter(*p[0], s=30, facecolor="white", edgecolor="#5f6368", lw=1, zorder=6)
-if not np.isnan(d["ball"][b, 0]): ax.scatter(*f(d["ball"][b, :2]), s=40, color="black", zorder=6, label="Ball (end of run)")
-ax.annotate("Attacking direction", xy=(30, -32.5), xytext=(10, -32.5), arrowprops=dict(arrowstyle="->", color="#5f6368"), color="#5f6368", va="center")
-ax.legend(loc="lower left", bbox_to_anchor=(0, 0.06), frameon=True, framealpha=0.9, fontsize=9)
-ax.set_title(f"A decoy run of {e.dur:.1f} s: the engaged defender follows the runner\nand leaves space that the counterfactual defender would have held", fontsize=11, loc="left")
+    if s != j and s not in line: ax.scatter(*f(Xs[b, s]), s=40, color="#d93025", alpha=0.25, lw=0)
+others = [s for s in line if s != j]
+# back line at the end of the run, with the counterfactual defender in his place
+pts = np.array([f(Xs[b, s]) for s in others] + [f(P_cf[-1])])
+pts = pts[np.argsort(pts[:, 1])]
+ax.plot(*pts.T, color="#d93025", lw=1, ls=":", alpha=0.8)
+ax.text(pts[0, 0] - 1.2, pts[0, 1] - 2.2, "Back line at the end, with the defender\nwhere he would have been", color="#d93025", fontsize=9, ha="center")
+for s in others:
+    ax.scatter(*f(Xs[a, s]), s=40, facecolor="white", edgecolor="#d93025", lw=1, alpha=0.8)
+    ax.annotate("", xy=f(Xs[b, s]), xytext=f(Xs[a, s]), arrowprops=dict(arrowstyle="-|>", color="#d93025", lw=1.2, alpha=0.8, shrinkA=4, shrinkB=4))
+    ax.scatter(*f(Xs[b, s]), s=55, color="#d93025", alpha=0.8, zorder=4)
+def path(p, color, ls="-", lw=2.4):
+    ax.plot(*p[:-2].T, color=color, lw=lw, ls=ls)
+    ax.annotate("", xy=p[-1], xytext=p[-3], arrowprops=dict(arrowstyle="-|>", color=color, lw=lw, mutation_scale=16))
+    ax.scatter(*p[0], s=45, facecolor="white", edgecolor=color, lw=1.5, zorder=6)
+pr, pj, pc = f(Xs[a:b + 1, r]), f(Xs[a:b + 1, j]), f(P_cf)
+path(pr, "#1a73e8"); path(pj, "#d93025")
+ax.plot([pc[0, 0], pc[-1, 0]], [pc[0, 1], pc[-1, 1]], color="#d93025", lw=1.6, ls="--")
+ax.scatter(*pc[-1], s=90, facecolor="white", edgecolor="#d93025", lw=2, zorder=7)
+ax.text(*pr[0] + np.array([-1.0, 1.6]), "Start", fontsize=9, color="#5f6368", ha="center")
+ax.text(*pr[len(pr) // 2] + np.array([-5.5, 0]), "Runner", color="#1a73e8", fontsize=10, weight="bold", ha="center")
+ax.text(*pj[-1] + np.array([2.0, 0.5]), "Defender follows him", color="#d93025", fontsize=10, weight="bold", ha="left", va="center")
+ax.text(*pc[-1] + np.array([2.0, 1.0]), "Where the defender\nwould have been", color="#d93025", fontsize=9, ha="left", va="bottom")
+if not np.isnan(d["ball"][b, 0]):
+    ax.scatter(*f(d["ball"][b, :2]), s=40, color="black", zorder=6)
+    ax.text(*f(d["ball"][b, :2]) + np.array([0, -2.0]), "Ball", fontsize=9, ha="center")
+ax.annotate("Attacking direction", xy=(36, -10.5), xytext=(20, -10.5), arrowprops=dict(arrowstyle="->", color="#5f6368"), color="#5f6368", va="center", fontsize=9)
+ax.set_title(f"A {e.dur:.1f} s decoy run: the defender follows the runner out of his line,\nand the space he would have covered is left open", fontsize=11, loc="left")
 fig.tight_layout(); fig.savefig("figures/fig1_decoy_example.png", dpi=180); plt.close(fig)
 
 R = pd.read_pickle("sens_all.pkl")
