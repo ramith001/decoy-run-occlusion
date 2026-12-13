@@ -1,0 +1,8 @@
+opendata/
+cache/
+*.pkl
+*.npz
+__pycache__/
+*.pyc
+.DS_Store
+.venv/

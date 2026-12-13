@@ -1,0 +1,48 @@
+# Decoy run detection under off-camera extrapolation
+
+Code for the paper "Hidden by the Camera: Off-Camera Extrapolation and Decoy Run Detection in Broadcast Tracking Data".
+
+It reimplements the decoy run framework of Esposito, Cascioli and Angonese (2026) on open broadcast tracking data, then tests how detection and valuation change when the engaged defender is hidden and his path is extrapolated.
+
+## Data
+
+The study uses the [SkillCorner Open Data](https://github.com/SkillCorner/opendata): 20 matches of the 2024/25 A-League at 10 Hz, with a flag for every player position saying whether it was seen on camera or extrapolated. The tracking files are stored with Git LFS, so install it before cloning:
+
+```
+git lfs install
+git clone https://github.com/SkillCorner/opendata.git
+```
+
+By default the code looks for the matches in `opendata/data/matches`. To use another location, set `SKILLCORNER_MATCHES` to that folder.
+
+## Setup
+
+```
+pip install -r requirements.txt
+```
+
+## Running
+
+Run the scripts in this order from the repository folder:
+
+| Step | Script | Output |
+| --- | --- | --- |
+| 1 | `python load.py` | Parses all matches into `cache/` |
+| 2 | `python detect.py` | Runs, engagement, thresholds and decoy runs (`pairs.pkl`) |
+| 3 | `python value.py` | Counterfactual validation and hole values (`pairs_valued.pkl`) |
+| 4 | `python sens.py` | Occlusion experiment, line drift model (`sens.pkl`) |
+| 5 | `python robust.py` | Constant velocity model, bootstrap intervals and visibility comparison |
+
+`results/decoy_runs.csv` lists the 161 decoy runs found on the full data, with match, runner, defender, frames, deviation, threshold, share of frames on camera and hole value.
+
+## Files
+
+- `load.py` reads the SkillCorner tracking and phase files
+- `detect.py` finds runs and classifies decoy runs
+- `value.py` builds the counterfactual defender and values the created space with pitch control
+- `sens.py` hides the engaged defender and repeats detection and valuation
+- `robust.py` runs the robustness checks reported in the paper
+
+## Credit
+
+Tracking data by [SkillCorner](https://skillcorner.com). Decoy run framework by Esposito, Cascioli and Angonese (2026), Hudl StatsBomb Performance Insights Research Competition.
