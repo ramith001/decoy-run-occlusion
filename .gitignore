@@ -12,3 +12,6 @@ pff-data/
 idsse-data/
 statsbomb-open-data/
 learned_models.pkl
+reactive_models.pkl
+clips.json
+clips_key.csv

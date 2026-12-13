@@ -107,10 +107,10 @@ def detect_core(d, team_of, sign, mid):
                                     det_frac=det_frac, r_slot=r, d_slot=j, line=tuple(line), sign=sg))
     return pd.DataFrame(out)
 
-def assign_groups(df):
+def assign_groups(df, q=0.95):
     df["sp_g"] = pd.qcut(df.line_speed, 3, labels=["slow", "mid", "fast"])
     df["du_g"] = pd.qcut(df.dur, 3, labels=["short", "mid", "long"])
-    ref = df[~df.engaged].groupby(["sp_g", "du_g"], observed=True).dev.quantile(0.95).rename("thr")
+    ref = df[~df.engaged].groupby(["sp_g", "du_g"], observed=True).dev.quantile(q).rename("thr")
     df = df.join(ref, on=["sp_g", "du_g"])
     df["decoy"] = df.engaged & ~df.received & (df.dev > df.thr)
     return df

@@ -57,12 +57,15 @@ Run the scripts in this order from the repository folder:
 | 3 | `python value.py` | Counterfactual validation and hole values (`pairs_valued.pkl`) |
 | 4 | `python sens.py` | Occlusion experiment, line drift model (`sens.pkl`) |
 | 5 | `python robust.py` | Constant velocity model, bootstrap intervals and visibility comparison |
-| 6 | `python optical_exp.py metrica` and `python optical_exp.py bundesliga` | Replication on fully tracked data with real broadcast camera footprints |
+| 6 | `python optical_exp.py metrica` and `python optical_exp.py bundesliga` | Replication on fully tracked data with broadcast camera footprints matched to the play (add `random` for unmatched footprints) |
 | 6b | `python pff.py` then `python broadcast_exp.py pff` | Full replication on the 2022 World Cup |
 | 6c | `python strat.py pff` | World Cup decoy rates by visibility within distance-to-ball bands |
 | 6d | `python learned.py` then `python learned_test.py` | Learned extrapolation model, trained and tested on separate matches |
 | 6e | `python xt.py`, then rerun steps 3 to 5 with `THREAT=xt` | Expected threat grid and the threat model check |
 | 6f | `python sb360.py` | Defender camera coverage across StatsBomb 360 competitions and both tracking datasets |
+| 6g | `python sensitivity.py` | Detection and occlusion results under different thresholds |
+| 6h | `python reactive.py` | Reactive back-line model: training, validation and line-wide counterfactual |
+| 6i | `python clips.py` | Blinded clips of flagged and unflagged runs for manual labelling |
 | 7 | `python visibility.py` | Back-line camera visibility, A-League against top European leagues |
 | 8 | `python figures.py` | Figures 1 and 2 in `figures/` |
 
@@ -85,6 +88,9 @@ Run the scripts in this order from the repository folder:
 - `learned.py` trains the learned extrapolation model; `learned_test.py` compares it with the two rules on held-out matches
 - `xt.py` builds the expected threat grid; set `THREAT=xt` to value holes with it
 - `sb360.py` measures how many defending players are on camera in the final third
+- `sensitivity.py` reruns detection and the occlusion test with each threshold varied
+- `reactive.py` trains a shared model of the back line, rolls all four defenders forward, and values holes with a line-wide counterfactual
+- `clips.py` exports blinded clips for checking detected runs by eye
 - `figures.py` draws the paper's figures
 
 ## Credit

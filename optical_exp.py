@@ -8,23 +8,34 @@ warnings.filterwarnings("ignore")
 rng = np.random.default_rng(7)
 
 # real broadcast camera footprints, relative to the ball
+from detect import organised_mask
+from load import load_phases
 FOOT = []
 for m in match_ids():
     d = load_match(m)
+    team_of, sgn = organised_mask(d, load_phases(m))
     ok = ~np.isnan(d["cam"][:, 0, 0]) & ~np.isnan(d["ball"][:, 0])
     rel = d["cam"] - d["ball"][:, None, :2]
-    FOOT.append((rel, ok))
+    # normalise so the attacking team plays towards +x
+    s = np.where(sgn == 0, 1, sgn)
+    rel = rel * np.stack([s, np.ones_like(s)], -1)[:, None, :]
+    bx = d["ball"][:, 0] * s
+    FOOT.append((rel, ok, team_of >= 0, bx))
+MATCHED = True
 
-def footprint_seq(n):
-    while True:
-        rel, ok = FOOT[rng.integers(len(FOOT))]
+def footprint_seq(n, bx0=None, sign=1):
+    for _ in range(5000):
+        rel, ok, org, bx = FOOT[rng.integers(len(FOOT))]
         s = rng.integers(0, len(ok) - n)
-        if ok[s:s + n].all():
-            return rel[s:s + n]
+        if not ok[s:s + n].all(): continue
+        if MATCHED and bx0 is not None and (not org[s] or abs(bx[s] - bx0) > 10): continue
+        return rel[s:s + n] * np.array([sign, 1.0])
+    return rel[s:s + n] * np.array([sign, 1.0])
 
 def occlude(Xs, V, ball, slots, line, a0, b, mode):
     n = b - a0 + 1
-    poly = footprint_seq(n)
+    bx0 = ball[a0, 0] * SIGN_[0] if not np.isnan(ball[a0, 0]) else None
+    poly = footprint_seq(n, bx0, SIGN_[0])
     vis = np.ones((n, len(slots)), bool)
     for k in range(n):
         bp = ball[a0 + k, :2]
@@ -53,6 +64,7 @@ def occlude(Xs, V, ball, slots, line, a0, b, mode):
             Xh[f, j] = Xh[f - 1, j] + v / FPS
     return Xh, Vh, vis
 
+SIGN_ = [1]
 def run(games, label, tag, reps=5):
     pairs = pd.concat([detect_core(d, t, s, g) for g, (d, t, s) in games.items()], ignore_index=True)
     pairs = assign_groups(pairs)
@@ -71,6 +83,7 @@ def run(games, label, tag, reps=5):
             att = [s for s in range(len(team)) if team[s] == team[r]]
             dfn = [s for s in range(len(team)) if team[s] != team[r]]
             v0 = episode_value(Xs, V, d["ball"], att, dfn, r, j, line, a, b, ev.sign)[0] if truth else np.nan
+            SIGN_[0] = ev.sign
             slots = [r] + line
             a0 = max(a - 30, 1)
             for mode in ("drift", "cv"):
@@ -98,9 +111,11 @@ def run(games, label, tag, reps=5):
 if __name__ == "__main__":
     import sys
     which = sys.argv[1] if len(sys.argv) > 1 else "metrica"
+    if len(sys.argv) > 2 and sys.argv[2] == "random":
+        MATCHED = False
     if which == "metrica":
         from metrica import load_game
-        run({g: load_game(g) for g in (1, 2, 3)}, "Metrica", "metrica")
+        run({g: load_game(g) for g in (1, 2, 3)}, "Metrica", "metrica" + ("_matched" if MATCHED else ""))
     elif which == "bundesliga":
         from bundesliga import load_game, IDS
-        run({g: load_game(g) for g in IDS}, "Bundesliga", "bundesliga")
+        run({g: load_game(g) for g in IDS}, "Bundesliga", "bundesliga" + ("_matched" if MATCHED else ""))
