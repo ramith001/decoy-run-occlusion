@@ -27,6 +27,8 @@ The World Cup replication uses PFF FC's open [2022 World Cup dataset](https://ww
 
 The Bundesliga replication uses the open DFL data from Bassek et al. (2025), available on [Hugging Face](https://huggingface.co/datasets/pysport/idsse-data). Download the XML files into `idsse-data/` (or set `IDSSE_DATA`).
 
+The coverage comparison and the expected threat grid use [Hudl StatsBomb Open Data](https://github.com/statsbomb/open-data). Only the 281 matches listed in `statsbomb_selection.json` are needed; clone with a sparse checkout into `statsbomb-open-data/`.
+
 The visibility comparison uses SkillCorner's first open release (9 European matches from 2019/20), which is still in the history of their repository. Extract it into `sc2020/` with:
 
 ```
@@ -57,6 +59,10 @@ Run the scripts in this order from the repository folder:
 | 5 | `python robust.py` | Constant velocity model, bootstrap intervals and visibility comparison |
 | 6 | `python optical_exp.py metrica` and `python optical_exp.py bundesliga` | Replication on fully tracked data with real broadcast camera footprints |
 | 6b | `python pff.py` then `python broadcast_exp.py pff` | Full replication on the 2022 World Cup |
+| 6c | `python strat.py pff` | World Cup decoy rates by visibility within distance-to-ball bands |
+| 6d | `python learned.py` then `python learned_test.py` | Learned extrapolation model, trained and tested on separate matches |
+| 6e | `python xt.py`, then rerun steps 3 to 5 with `THREAT=xt` | Expected threat grid and the threat model check |
+| 6f | `python sb360.py` | Defender camera coverage across StatsBomb 360 competitions and both tracking datasets |
 | 7 | `python visibility.py` | Back-line camera visibility, A-League against top European leagues |
 | 8 | `python figures.py` | Figures 1 and 2 in `figures/` |
 
@@ -75,6 +81,10 @@ Run the scripts in this order from the repository folder:
 - `optical_exp.py` runs detection on fully tracked data and hides players using SkillCorner camera footprints
 - `broadcast_exp.py` runs detection, the occlusion experiment, visibility rates and back-line coverage on a broadcast dataset
 - `visibility.py` compares how often the defending back line is on camera across the two SkillCorner releases
+- `strat.py` compares decoy rates by visibility within distance-to-ball bands
+- `learned.py` trains the learned extrapolation model; `learned_test.py` compares it with the two rules on held-out matches
+- `xt.py` builds the expected threat grid; set `THREAT=xt` to value holes with it
+- `sb360.py` measures how many defending players are on camera in the final third
 - `figures.py` draws the paper's figures
 
 ## Credit

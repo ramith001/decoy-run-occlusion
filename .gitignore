@@ -10,3 +10,5 @@ sample-data/
 sc2020/
 pff-data/
 idsse-data/
+statsbomb-open-data/
+learned_models.pkl

@@ -7,8 +7,18 @@ REACT, VMAX, SIG = 0.7, 5.0, 0.45
 gx, gy = np.meshgrid(np.arange(-51.5, 52.5, 2.0), np.arange(-33, 34, 2.0))
 CELLS = np.c_[gx.ravel(), gy.ravel()]
 
+import os
+_XT = None
 def threat(sign):
+    global _XT
     gxn = CELLS[:, 0] * sign
+    if os.environ.get("THREAT") == "xt":
+        if _XT is None:
+            _XT = np.load(os.environ.get("XT_GRID", os.path.join(os.path.dirname(os.path.abspath(__file__)), "xt_grid.npy")))
+        nx, ny = _XT.shape
+        i = np.clip(((gxn + 52.5) / 105 * nx).astype(int), 0, nx - 1)
+        j = np.clip(((34 - CELLS[:, 1]) / 68 * ny).astype(int), 0, ny - 1)
+        return _XT[i, j]
     dist = np.hypot(52.5 - gxn, CELLS[:, 1])
     a1 = np.arctan2(3.66 - CELLS[:, 1], 52.5 - gxn)
     a2 = np.arctan2(-3.66 - CELLS[:, 1], 52.5 - gxn)
